@@ -6,6 +6,21 @@ import XCTest
 import CryptoKit
 @testable import FIDO2
 
+/// A software-backed signing key, used because Secure Enclave keys can't be created in the simulator.
+/// It signs the same way the Secure Enclave ES256 key does, returning a DER encoded ECDSA signature.
+private struct SoftwareSigningKey: SecureEnclaveSigningKey {
+    let key = P256.Signing.PrivateKey()
+    
+    var algorithm: COSEAlgorithmIdentifier { .es256 }
+    var dataRepresentation: Data { key.rawRepresentation }
+    var publicKeyData: Data { key.publicKey.derRepresentation }
+    var cosePublicKey: [UInt8] { [] }
+    
+    func sign(_ data: Data) throws -> Data {
+        return try key.signature(for: data).derRepresentation
+    }
+}
+
 class AttestationStatementProviderTests: XCTestCase {
     // Given
     let base64PrivateKey = "BHl6R2xQg0u2tiT9r6NUliSJ1uCZ4njHLJ/oAcrfR3e9Z/tOLP6qYKuBBCGBOWdJuA9kgSL2akQ5nJgL7FQHssfKDJRASpY11hR47Z6qQ9FuczC2sbTV+J+ZorhemDjW/g=="
@@ -71,6 +86,31 @@ AxQavFL7HGYAdjG7qBMb9+rEC6XY6rsVLbP8hCQ7NjKlsUMCNN/i97X5
         XCTAssertThrowsError(try result.statement(), "Attestation data not assigned. Error should have been thrown but no Error was thrown") { error in
                  XCTAssertEqual(error as? PublicKeyCredentialError, PublicKeyCredentialError.invalidAttestationData)
         }
+    }
+    
+    func testSelfAttestationStatementES256() throws {
+        // Given
+        let signingKey = SoftwareSigningKey()
+        let authenticatorData = Data("authenticatorData".utf8)
+        let clientDataHash = Data("clientDataHash".utf8)
+        
+        var result = SelfAttestation(UUID())
+        result.privateKey = signingKey
+        result.authenticatorData = authenticatorData
+        result.clientDataHash = clientDataHash
+        
+        // When
+        let statement = try result.statement()
+        
+        // Then: the algorithm is taken from the key, and is still ES256 (-7) as it was before the change.
+        XCTAssertEqual(statement["alg"] as? Int64, -7)
+        
+        // The signature is DER encoded and verifies against the public key over authenticatorData || clientDataHash.
+        let signature = try XCTUnwrap(statement["sig"] as? [UInt8])
+        XCTAssertEqual(signature.first, 0x30, "An ES256 signature must be a DER SEQUENCE.")
+        
+        let ecdsaSignature = try P256.Signing.ECDSASignature(derRepresentation: Data(signature))
+        XCTAssertTrue(signingKey.key.publicKey.isValidSignature(ecdsaSignature, for: authenticatorData + clientDataHash))
     }
     
     // MARK: BasicAttestation

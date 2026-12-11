@@ -22,6 +22,14 @@ class KeychainServiceTests: XCTestCase {
         // Put teardown code here. This method is called after the invocation of each test method in the class.
     }
     
+    /// Asserts the error is `KeychainError.unhandledError`, ignoring the system supplied message text, which varies between OS versions.
+    private func assertUnhandledError(_ error: Error?, file: StaticString = #filePath, line: UInt = #line) {
+        guard let keychainError = error as? KeychainError, case .unhandledError = keychainError else {
+            XCTFail("Expected KeychainError.unhandledError but got \(String(describing: error))", file: file, line: line)
+            return
+        }
+    }
+    
     // MARK: - Add Tests
     
     /// Adds  `Data` then removes the keychain item.
@@ -457,7 +465,7 @@ class KeychainServiceTests: XCTestCase {
         catch {
             #if targetEnvironment(simulator)
             // Then
-            XCTAssertEqual(thrownError as? KeychainError, .unhandledError(message: "A required entitlement isn't present."))
+            assertUnhandledError(thrownError)
             #else
             // Then
             XCTAssertEqual(thrownError as? KeychainError, .duplicateKey)
@@ -486,7 +494,7 @@ class KeychainServiceTests: XCTestCase {
         catch let error {
             #if targetEnvironment(simulator)
             // Then
-            XCTAssertEqual(error as? KeychainError, .unhandledError(message: "A required entitlement isn't present."))
+            assertUnhandledError(error)
             #else
             // Then
             XCTAssertEqual(value, result)
@@ -511,7 +519,7 @@ class KeychainServiceTests: XCTestCase {
         catch let error {
             #if targetEnvironment(simulator)
             // Then
-            XCTAssertEqual(error as? KeychainError, .unhandledError(message: "A required entitlement isn't present."))
+            assertUnhandledError(error)
             #else
             // Then
             XCTAssertEqual(value, result)
@@ -535,7 +543,7 @@ class KeychainServiceTests: XCTestCase {
         catch let error {
             #if targetEnvironment(simulator)
             // Then
-            XCTAssertEqual(error as? KeychainError, .unhandledError(message: "A required entitlement isn't present."))
+            assertUnhandledError(error)
             #else
             // Then
             XCTAssertEqual(value, result)
@@ -559,7 +567,7 @@ class KeychainServiceTests: XCTestCase {
         catch let error {
             #if targetEnvironment(simulator)
             // Then
-            XCTAssertEqual(error as? KeychainError, .unhandledError(message: "A required entitlement isn't present."))
+            assertUnhandledError(error)
             #else
             // Then
             XCTAssertEqual(value, result)
@@ -586,7 +594,7 @@ class KeychainServiceTests: XCTestCase {
         catch let error {
             #if targetEnvironment(simulator)
             // Then
-            XCTAssertEqual(error as? KeychainError, .unhandledError(message: "A required entitlement isn't present."))
+            assertUnhandledError(error)
             #else
             // Then
             XCTAssertEqual(value.name, result.name)
@@ -615,7 +623,7 @@ class KeychainServiceTests: XCTestCase {
         catch let error {
             #if targetEnvironment(simulator)
             // Then
-            XCTAssertEqual(error as? KeychainError, .unhandledError(message: "A required entitlement isn't present."))
+            assertUnhandledError(error)
             #else
             // Then
             XCTAssertEqual(thrownError as? KeychainError, .unexpectedData)
@@ -635,7 +643,7 @@ class KeychainServiceTests: XCTestCase {
         
         // Then
         #if targetEnvironment(simulator)       // Expected to fail due to lack of entitlement support in SPM
-        XCTAssertEqual(thrownError as? KeychainError, .unhandledError(message: "A required entitlement isn't present."))
+        assertUnhandledError(thrownError)
         #else
         // Then
         XCTAssertEqual(thrownError as? KeychainError, .invalidKey)
