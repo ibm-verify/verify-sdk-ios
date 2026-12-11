@@ -1,5 +1,32 @@
 Note: This is in reverse chronological order, so newer entries are added to the top.
 
+# v3.2.0
+10 December 2026
+
+### IBM Verify Core SDK for iOS
+* Increment version
+
+### IBM Verify MFA SDK for iOS
+* Increment version
+
+### IBM Verify Authentication SDK for iOS
+* Increment version
+
+### IBM Verify Adaptive SDK for iOS
+* Increment version
+
+### IBM Verify FIDO2™ SDK for iOS
+* Added post-quantum cryptography support for ML-DSA-65 (`COSEAlgorithmIdentifier.mldsa65`) and ML-DSA-87 (`COSEAlgorithmIdentifier.mldsa87`) alongside ES256. Keys are generated in the Secure Enclave and encoded as `COSE_Key` structures of type AKP. ML-DSA requires iOS 26 or later; ES256 continues to work on earlier versions.
+* `PublicKeyCredentialProvider.createCredentialAttestationRequest` accepts an optional `algorithm` parameter. When omitted, the first supported algorithm in `pubKeyCredParams` is used, defaulting to ES256.
+* Added the `SecureEnclaveSigningKey` protocol, which abstracts Secure Enclave signing keys independent of the algorithm. `SecureEnclave.P256.Signing.PrivateKey` conforms to it.
+* **Breaking change:** `SelfAttestation.privateKey` is now `(any SecureEnclaveSigningKey)?`, previously `SecureEnclave.P256.Signing.PrivateKey?`. Assigning a P256 key still compiles. Code that reads the property into a `SecureEnclave.P256.Signing.PrivateKey` or uses P256-specific members such as `signature(for:)` or `publicKey` must be updated.
+* CBOR maps are now encoded in canonical key order (CTAP2 / RFC 8949 §4.2.1), so the bytes of the attestation object produced for a given input can differ from earlier releases. The content is semantically unchanged.
+* Fixes `createCredentialAttestationRequest` continuing after an early failure. The delegate now receives a single error callback, and no key is generated, when the attestation option is invalid, user verification is `discouraged`, or the biometric prompt times out or fails.
+* Increment version
+<br/>
+<br/>
+
+
 # v3.1.7
 16 September 2026
 

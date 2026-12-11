@@ -117,11 +117,13 @@ public class PublicKeyCredentialProvider {
         // Check the attestation conveyance preference, if "direct" and no PackedAttestionStatementProvider assigned, then bail out.
         if options.attestation == .indirect || (options.attestation == .direct && statementProvider is NoneAttestation) {
             delegate?.publicKeyCredential(provider: self, didCompleteWithError: PublicKeyCredentialError.general(message: "Invalid attestion statement option provided."))
+            return
         }
         
         // Throw if user verification is discouraged.
         if options.authenticatorSelection.userVerification == .discouraged {
             delegate?.publicKeyCredential(provider: self, didCompleteWithError: PublicKeyCredentialError.general(message: "User verification 'discouraged' not supported."))
+            return
         }
         
         // Prompt for user presence before creating a new key. We do this now so that we have a
@@ -148,10 +150,12 @@ public class PublicKeyCredentialProvider {
             context.invalidate()
             os_log("Biometry verification timed out.", log: .crypto, type: .info)
             delegate?.publicKeyCredential(provider: self, didCompleteWithError: PublicKeyCredentialError.timeout)
+            return
         }
 
         if let error = error {
             delegate?.publicKeyCredential(provider: self, didCompleteWithError: error)
+            return
         }
 
         // Create a new key.

@@ -20,7 +20,7 @@ class COSETests: XCTestCase {
         let yCoord = "1e52ed75701163f7f9e40ddf9f341b3dc9ba860af7e0ca7ca7e9eecd0084d19c".hexadecimal
         
         // When
-        let result = COSEKeyEC2(alg: COSEAlgorithmIdentifier.es256.rawValue,
+        let result = COSEKeyEC2(alg: .es256,
             crv: 1,
             xCoord: Array(xCoord),
             yCoord: Array(yCoord)
@@ -36,7 +36,7 @@ class COSETests: XCTestCase {
         let yCoord = "1e52ed75701163f7f9e40ddf9f341b3dc9ba860af7e0ca7ca7e9eecd0084d19c".hexadecimal
         
         // When
-        let result = COSEKeyEC2(alg: COSEAlgorithmIdentifier.es256.rawValue,
+        let result = COSEKeyEC2(alg: .es256,
             crv: 1,
             xCoord: Array(xCoord),
             yCoord: Array(yCoord)
@@ -52,7 +52,7 @@ class COSETests: XCTestCase {
         let yCoord = "1e52ed75701163f7f9e40ddf9f341b3dc9ba860af7e0ca7ca7e9eecd0084d19c".hexadecimal
         
         // When
-        let result = COSEKeyEC2(alg: COSEAlgorithmIdentifier.es256.rawValue,
+        let result = COSEKeyEC2(alg: .es256,
             crv: 1,
             xCoord: Array(xCoord),
             yCoord: Array(yCoord)
@@ -67,13 +67,30 @@ class COSETests: XCTestCase {
         let pub = [UInt8](repeating: 0xAB, count: 1952)
 
         // When
-        let result = COSEKeyAKP(alg: COSEAlgorithmIdentifier.mldsa65.rawValue, pub: pub)
+        let result = COSEKeyAKP(alg: .mldsa65, pub: pub)
 
         // Then: map(3), kty(1)=7, alg(3)=-49, pub(-1)=bstr
         let bytes = result.bytes
         XCTAssertEqual(bytes.first, 0xA3)
         XCTAssertEqual(bytes.count, result.toBytes().count)
         XCTAssertNotNil(Data(bytes).range(of: Data(pub)))
+    }
+
+    func testCOSEKeyFieldTypeLabelsMatchSpec() {
+        // Common labels.
+        XCTAssertEqual(COSEKeyFieldType.kty, 1)
+        XCTAssertEqual(COSEKeyFieldType.alg, 3)
+        
+        // Negative labels are scoped to the key type, so the shared -1 is intentional.
+        // EC2 (RFC 9053 §7.1.1)
+        XCTAssertEqual(COSEKeyFieldType.crv, -1)
+        XCTAssertEqual(COSEKeyFieldType.xCoord, -2)
+        XCTAssertEqual(COSEKeyFieldType.yCoord, -3)
+        // RSA (RFC 8230 §4)
+        XCTAssertEqual(COSEKeyFieldType.n, -1)
+        XCTAssertEqual(COSEKeyFieldType.e, -2)
+        // AKP (draft-ietf-cose-dilithium)
+        XCTAssertEqual(COSEKeyFieldType.pub, -1)
     }
 }
 

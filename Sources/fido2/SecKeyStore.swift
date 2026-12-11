@@ -36,7 +36,7 @@ extension SecureEnclave.P256.Signing.PrivateKey: SecureEnclaveSigningKey {
     public var cosePublicKey: [UInt8] {
         // The x9.63 representation is 0x04 || X (32 bytes) || Y (32 bytes).
         let point = [UInt8](publicKey.x963Representation)
-        return COSEKeyEC2(alg: COSEAlgorithmIdentifier.es256.rawValue,
+        return COSEKeyEC2(alg: .es256,
                           crv: COSEKeyCurveType.p256,
                           xCoord: Array(point[1..<33]),
                           yCoord: Array(point[33..<65])).bytes
@@ -54,7 +54,7 @@ extension SecureEnclave.MLDSA65.PrivateKey: SecureEnclaveSigningKey {
     public var publicKeyData: Data { publicKey.rawRepresentation }
     
     public var cosePublicKey: [UInt8] {
-        return COSEKeyAKP(alg: COSEAlgorithmIdentifier.mldsa65.rawValue, pub: [UInt8](publicKey.rawRepresentation)).bytes
+        return COSEKeyAKP(alg: .mldsa65, pub: [UInt8](publicKey.rawRepresentation)).bytes
     }
     
     public func sign(_ data: Data) throws -> Data {
@@ -69,7 +69,7 @@ extension SecureEnclave.MLDSA87.PrivateKey: SecureEnclaveSigningKey {
     public var publicKeyData: Data { publicKey.rawRepresentation }
     
     public var cosePublicKey: [UInt8] {
-        return COSEKeyAKP(alg: COSEAlgorithmIdentifier.mldsa87.rawValue, pub: [UInt8](publicKey.rawRepresentation)).bytes
+        return COSEKeyAKP(alg: .mldsa87, pub: [UInt8](publicKey.rawRepresentation)).bytes
     }
     
     public func sign(_ data: Data) throws -> Data {

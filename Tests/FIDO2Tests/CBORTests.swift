@@ -289,7 +289,7 @@ class CBORTests: XCTestCase {
     func testCOSEKeyEC2CanonicalOrder() {
         let x = [UInt8](repeating: 1, count: 32)
         let y = [UInt8](repeating: 2, count: 32)
-        let key = COSEKeyEC2(alg: -7, crv: 1, xCoord: x, yCoord: y)
+        let key = COSEKeyEC2(alg: .es256, crv: 1, xCoord: x, yCoord: y)
         
         // map(5) { 1: 2, 3: -7, -1: 1, -2: x, -3: y }
         let expectedPrefix = [UInt8]("a5010203262001215820".hexadecimal)
@@ -297,7 +297,7 @@ class CBORTests: XCTestCase {
     }
     
     func testCOSEKeyAKPCanonicalOrder() {
-        let key = COSEKeyAKP(alg: COSEAlgorithmIdentifier.mldsa65.rawValue, pub: [0xAA, 0xBB])
+        let key = COSEKeyAKP(alg: .mldsa65, pub: [0xAA, 0xBB])
         
         // map(3) { 1: 7, 3: -49, -1: h'AABB' }
         XCTAssertEqual(key.bytes, [UInt8]("a301070338302042aabb".hexadecimal))
