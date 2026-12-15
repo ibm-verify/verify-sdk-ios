@@ -23,18 +23,16 @@ jobs:
     steps:
       - name: Checkout Swift
         uses: actions/checkout@v2
-      - uses: swift-actions/setup-swift@v1
-        with:
-          swift-version: "5.9"
       - name: Checkout Swift-docc
         uses: actions/checkout@v2
         with:
           repository: apple/swift-docc
           path: swift-docc
-      - name: Setup Xcode 16.0
+      # The FIDO2 target uses CryptoKit ML-DSA APIs that require the iOS 26 SDK (Xcode 26+).
+      - name: Setup Xcode
         uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: '16.0.0'
+          xcode-version: latest-stable
       - name: Generate Target Symbol Graphs
         run: |
           swift package resolve
